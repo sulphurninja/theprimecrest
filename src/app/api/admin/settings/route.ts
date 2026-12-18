@@ -18,6 +18,7 @@ export async function PUT(request: Request) {
   const body = await request.json();
   await dbConnect();
   const settings = await Settings.findOneAndUpdate({}, body, { new: true, upsert: true });
-  revalidatePath("/");
+  // Settings show on every page (header, footer, the featured brands strip).
+  revalidatePath("/", "layout");
   return jsonOk({ settings });
 }

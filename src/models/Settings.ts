@@ -23,6 +23,11 @@ const SettingsSchema = new Schema(
     magazineCover: { type: String, default: "" },
     magazinePdf: { type: String, default: "" },
     footerBlurb: { type: String, default: "" },
+    // "Our Featured Brands" strip above the footer, in display order.
+    featuredBrands: {
+      type: [{ name: String, logo: String, url: String, _id: false }],
+      default: [],
+    },
     copyright: { type: String, default: "Fortiora Group LLC." },
   },
   { timestamps: true },

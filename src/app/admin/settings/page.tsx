@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { api } from "@/components/admin/api";
 import { AdminLoader, useToast } from "@/components/admin/ui";
+import { ImageField } from "@/components/admin/MediaPicker";
+
+type Brand = { name: string; logo: string; url: string };
 
 type Settings = {
   siteName: string;
@@ -17,6 +20,7 @@ type Settings = {
   advertiseEmail: string;
   footerBlurb: string;
   copyright: string;
+  featuredBrands?: Brand[];
   socials: {
     twitter: string;
     instagram: string;
@@ -49,6 +53,7 @@ export default function SettingsPage() {
   if (!settings) return <AdminLoader />;
 
   const set = (patch: Partial<Settings>) => setSettings({ ...settings, ...patch });
+  const brands = settings.featuredBrands || [];
 
   return (
     <div>
@@ -166,6 +171,91 @@ export default function SettingsPage() {
               className="admin-input"
             />
           </label>
+        </section>
+
+        <section className="space-y-4 border border-rule bg-white p-6 lg:col-span-2">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="section-title">Our Featured Brands</h2>
+              <p className="mt-1 font-sans text-[0.78rem] text-muted">
+                The moving strip of brand logos above the footer, in this order. Use logos with a
+                transparent or white background. A brand without a logo shows its name.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => set({ featuredBrands: [...brands, { name: "", logo: "", url: "" }] })}
+              className="btn-outline !px-3 !py-1.5"
+            >
+              Add brand
+            </button>
+          </div>
+          {brands.length ? (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {brands.map((brand, index) => {
+                const update = (patch: Partial<Brand>) =>
+                  set({ featuredBrands: brands.map((b, i) => (i === index ? { ...b, ...patch } : b)) });
+                const move = (to: number) => {
+                  const next = [...brands];
+                  next.splice(to, 0, next.splice(index, 1)[0]);
+                  set({ featuredBrands: next });
+                };
+                return (
+                  <div key={index} className="space-y-3 border border-rule bg-paper-2 p-4">
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 font-sans text-[0.78rem] font-semibold tabular-nums text-muted">
+                        {index + 1}
+                      </span>
+                      <input
+                        value={brand.name}
+                        onChange={(e) => update({ name: e.target.value })}
+                        placeholder="Brand name"
+                        className="admin-input flex-1"
+                      />
+                    </div>
+                    <ImageField label="Logo" value={brand.logo} onChange={(url) => update({ logo: url })} />
+                    <input
+                      value={brand.url}
+                      onChange={(e) => update({ url: e.target.value })}
+                      placeholder="Link (optional), https://"
+                      className="admin-input"
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => move(index - 1)}
+                        disabled={index === 0}
+                        className="btn-outline !px-2.5 !py-1 disabled:opacity-30"
+                        aria-label="Move earlier"
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => move(index + 1)}
+                        disabled={index === brands.length - 1}
+                        className="btn-outline !px-2.5 !py-1 disabled:opacity-30"
+                        aria-label="Move later"
+                      >
+                        →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => set({ featuredBrands: brands.filter((_, i) => i !== index) })}
+                        className="ml-auto font-sans text-[0.78rem] font-medium text-accent hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="font-sans text-[0.82rem] text-muted">
+              No brands yet. The strip stays hidden until you add one.
+            </p>
+          )}
         </section>
 
         <section className="space-y-4 border border-rule bg-white p-6 lg:col-span-2">

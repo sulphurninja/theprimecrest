@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { BrandStrip, type FeaturedBrand } from "@/components/site/BrandStrip";
 import { InitialLoader } from "@/components/site/InitialLoader";
 import { MarketStrip } from "@/components/site/MarketStrip";
 import { WelcomeModal } from "@/components/site/WelcomeModal";
@@ -33,6 +34,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <MarketStrip />
       </Suspense>
       <main className="flex-1">{children}</main>
+      <BrandStrip brands={(settings?.featuredBrands as FeaturedBrand[] | undefined) || []} />
       <SiteFooter
         siteName={name}
         blurb={

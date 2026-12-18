@@ -1708,3 +1708,24 @@ a.kicker:hover {
   font-weight: 600;
   letter-spacing: 0.08em;
 }
+
+/* "Our Featured Brands" strip: an endless leftward drift that pauses on hover,
+   with soft fades at both edges. Still and wrapped for reduced motion. */
+.brand-marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.brand-track {
+  animation: brand-drift linear infinite;
+}
+.brand-marquee:hover .brand-track {
+  animation-play-state: paused;
+}
+@keyframes brand-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
+  .brand-track > [aria-hidden="true"] { display: none; }
+}
