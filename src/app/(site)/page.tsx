@@ -83,6 +83,8 @@ export default async function HomePage() {
     return true;
   });
   // If that leaves the grid short, fill it with the newest of everything else.
+  const bandAd = mid || leaderboard;
+
   const fallback = (payload.latest as CardArticle[]).filter((a) => {
     if (seen.has(a._id)) return false;
     seen.add(a._id);
@@ -270,10 +272,11 @@ export default async function HomePage() {
         </aside>
       </section>
 
-      {/* Ad band */}
-      {leaderboard ? (
+      {/* One ad band here, never two stacked: the mid-page ad, else the
+          leaderboard, else the "Advertise with us" band. */}
+      {bandAd ? (
         <div className={`${container} pt-16`}>
-          <AdUnit slot={leaderboard.slot} campaign={leaderboard.campaign} className="mx-auto max-w-[970px]" />
+          <AdUnit slot={bandAd.slot} campaign={bandAd.campaign} className="mx-auto max-w-[970px]" />
         </div>
       ) : payload.showAdvertiseBand ? (
         <div className={`${container} pt-16`}>
@@ -303,11 +306,6 @@ export default async function HomePage() {
         <NewsSection />
       </Suspense>
 
-      {mid ? (
-        <div className={`${container} pt-16`}>
-          <AdUnit slot={mid.slot} campaign={mid.campaign} className="mx-auto max-w-[970px]" />
-        </div>
-      ) : null}
 
       {/* Section rows */}
       {rails.map((rail) => (

@@ -173,7 +173,7 @@ function Step({
 const TOGGLES = [
   ["showNewsletter", "Newsletter card", "\u201cStay Informed\u201d, beside Latest Articles."],
   ["showAds", "Advertising", "Every ad slot on the homepage."],
-  ["showAdvertiseBand", "\u201cAdvertise with us\u201d band", "Below Latest Articles when no leaderboard ad is booked."],
+  ["showAdvertiseBand", "\u201cAdvertise with us\u201d band", "Below Latest Articles when no mid-page or leaderboard ad is booked."],
 ] as const;
 
 export default function HomepageAdminPage() {
