@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { HeaderChristmas, SantaHat } from "@/components/site/Christmas";
 import { SearchIcon } from "@/components/site/Icons";
 import { Wordmark } from "@/components/site/Logo";
 import { MobileNav } from "@/components/site/MobileNav";
+import { SnowLedge } from "@/components/site/SnowLedge";
 import { SITE } from "@/lib/constants";
 
 type NavItem = { name: string; slug: string };
@@ -14,6 +16,8 @@ type Socials = {
 };
 
 const MAX_VISIBLE_CATEGORIES = 5;
+// Sits on the crest's peak; sized in em so it scales with the wordmark.
+const HAT = "pointer-events-none absolute -left-[0.04em] -top-[0.46em] w-[0.72em]";
 
 export function TwitterIcon() {
   return (
@@ -90,11 +94,15 @@ export function SiteHeader({
   return (
     <>
       {/* Masthead: centred logo, the slogan beneath it; sticky on small screens, where it carries the menu */}
-      <header className="sticky top-0 z-40 bg-brand text-white lg:static">
-        <div className="mx-auto grid h-16 max-w-[1320px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:hidden">
+      {/* z-[41]: one above the section bar, so the snow on the masthead can hang over its top edge */}
+      <header className="sticky top-0 z-[41] bg-brand text-white lg:relative">
+        <HeaderChristmas />
+        <SnowLedge />
+        <div className="relative z-[1] mx-auto grid h-16 max-w-[1320px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:hidden">
           <MobileNav items={allItems} siteName={siteName} tagline={SITE.slogan || tagline} dark />
-          <span className="justify-self-center">
-            <Wordmark name={siteName} className="text-[1.55rem] text-white sm:text-[1.75rem]" />
+          <span className="relative inline-flex justify-self-center text-[1.55rem] leading-[0] sm:text-[1.75rem]">
+            <Wordmark name={siteName} className="text-white" />
+            <SantaHat className={HAT} />
           </span>
           <Link
             href="/search"
@@ -105,9 +113,12 @@ export function SiteHeader({
           </Link>
         </div>
 
-        <div className="mx-auto hidden max-w-[1320px] flex-col items-center px-6 pb-3.5 pt-5 lg:flex">
-          <Wordmark name={siteName} className="text-[2.5rem] text-white" />
-          <p className="mt-1.5 flex items-center gap-4 font-display text-[0.98rem] italic tracking-[0.02em] text-gold-soft">
+        <div className="relative z-[1] mx-auto hidden max-w-[1320px] flex-col items-center px-6 pb-3.5 pt-5 lg:flex">
+          <span className="relative inline-flex text-[2.5rem] leading-[0]">
+            <Wordmark name={siteName} className="text-white" />
+            <SantaHat className={HAT} />
+          </span>
+          <p className="mt-3.5 flex items-center gap-4 font-display text-[0.98rem] italic tracking-[0.02em] text-gold-soft">
             <span className="h-px w-12 bg-gold-soft/60" aria-hidden />
             {SITE.slogan}
             <span className="h-px w-12 bg-gold-soft/60" aria-hidden />

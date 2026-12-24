@@ -34,7 +34,7 @@ export function Pagination({
   if (totalPages <= 1) return null;
   const box =
     "flex h-10 min-w-10 items-center justify-center border px-3 font-sans text-[0.86rem] font-semibold no-underline transition-colors";
-  const idle = "border-ink/15 bg-surface text-ink hover:border-ink hover:bg-ink hover:text-white";
+  const idle = "border-ink/15 bg-surface text-ink hover:border-ink hover:bg-ink hover:text-paper";
   const off = "pointer-events-none border-ink/10 text-ink/30";
 
   return (

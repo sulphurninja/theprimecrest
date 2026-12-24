@@ -67,7 +67,7 @@ export function MobileNav({
 
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-40 bg-ink/40 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={close}
@@ -137,7 +137,7 @@ export function MobileNav({
               <Link
                 href="/newsletter"
                 onClick={close}
-                className="flex items-center gap-3 rounded-[2px] bg-accent px-4 py-3 font-sans text-[0.74rem] font-bold uppercase tracking-[0.12em] text-white no-underline transition-all hover:bg-accent-hover"
+                className="flex items-center gap-3 rounded-[2px] bg-accent px-4 py-3 font-sans text-[0.74rem] font-bold uppercase tracking-[0.12em] text-paper no-underline transition-all hover:bg-accent-hover"
               >
                 <LetterIcon className="h-4 w-4" />
                 Subscribe to the {siteName} Briefing

@@ -54,7 +54,7 @@ export function MagazineCoverGrid({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={meta.cover} alt={`PrimeCrest magazine cover: ${meta.name}`} loading="lazy" />
               {meta.latest ? (
-                <span className="absolute left-2.5 top-2.5 z-[1] rounded-full bg-accent px-2.5 py-1 font-sans text-[0.6rem] font-black uppercase tracking-[0.1em] text-white">
+                <span className="absolute left-2.5 top-2.5 z-[1] rounded-full bg-accent px-2.5 py-1 font-sans text-[0.6rem] font-black uppercase tracking-[0.1em] text-paper">
                   New
                 </span>
               ) : null}
