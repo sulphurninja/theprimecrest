@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowBackIcon, ArrowIcon } from "@/components/site/Icons";
+import { ArrowIcon } from "@/components/site/Icons";
 import type { MagazineIssue } from "@/lib/magazines";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -19,8 +19,8 @@ function offset(index: number, current: number, count: number) {
 /**
  * Front-page hero: the latest editions as a 3D cover carousel. The centre
  * cover faces the reader; its neighbours turn in towards it and step back.
- * Slide with the arrows, the keyboard, a swipe or a drag, or click a side
- * cover. The panel on the left follows the cover in front.
+ * It turns by itself; slide it with the arrow keys, a swipe or a drag, or click
+ * a side cover. The panel on the left follows the cover in front.
  */
 export function CoverFlow({ issues, interval = 6000 }: { issues: MagazineIssue[]; interval?: number }) {
   const [current, setCurrent] = useState(0);
@@ -47,7 +47,7 @@ export function CoverFlow({ issues, interval = 6000 }: { issues: MagazineIssue[]
     <section
       aria-label="Latest editions"
       aria-roledescription="carousel"
-      className="relative overflow-hidden bg-[radial-gradient(120%_90%_at_75%_40%,#fbf6ea_0%,#f1e6cf_55%,#e7d6b4_100%)]"
+      className="relative overflow-hidden bg-[image:var(--hero-glow)]"
     >
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-6 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:py-14">
         {/* Panel */}
@@ -88,7 +88,7 @@ export function CoverFlow({ issues, interval = 6000 }: { issues: MagazineIssue[]
             </Link>
             <Link
               href="/magazine"
-              className="inline-flex items-center gap-2 border border-ink/30 px-5 py-2.5 font-sans text-[0.86rem] font-semibold text-ink no-underline transition-colors hover:border-ink hover:bg-ink hover:text-white"
+              className="inline-flex items-center gap-2 border border-ink/30 px-5 py-2.5 font-sans text-[0.86rem] font-semibold text-ink no-underline transition-colors hover:border-ink hover:bg-ink hover:text-paper"
             >
               View all editions
             </Link>
@@ -173,39 +173,6 @@ export function CoverFlow({ issues, interval = 6000 }: { issues: MagazineIssue[]
             </div>
           </div>
 
-          {/* Controls */}
-          {count > 1 ? (
-            <div className="mt-3 flex items-center justify-center gap-5">
-              <button
-                type="button"
-                onClick={prev}
-                aria-label="Previous edition"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/25 bg-white/60 text-ink backdrop-blur transition-colors hover:border-ink hover:bg-ink hover:text-white"
-              >
-                <ArrowBackIcon className="h-3.5 w-3.5" />
-              </button>
-              <div className="flex w-[150px] flex-col items-center gap-1.5" aria-live="polite">
-                <span className="font-sans text-[0.78rem] font-semibold tabular-nums tracking-[0.14em] text-ink">
-                  {String(current + 1).padStart(2, "0")}
-                  <span className="text-muted"> / {String(count).padStart(2, "0")}</span>
-                </span>
-                <span className="relative block h-[2px] w-full overflow-hidden bg-ink/15" aria-hidden>
-                  <span
-                    className="absolute inset-y-0 left-0 bg-gold-deep transition-[width] duration-700 ease-out"
-                    style={{ width: `${((current + 1) / count) * 100}%` }}
-                  />
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={next}
-                aria-label="Next edition"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/25 bg-white/60 text-ink backdrop-blur transition-colors hover:border-ink hover:bg-ink hover:text-white"
-              >
-                <ArrowIcon className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ) : null}
         </div>
       </div>
     </section>

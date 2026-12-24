@@ -53,7 +53,7 @@ export function WelcomeModal({ latest }: { latest?: MagazineIssue }) {
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
         onClick={close}
         aria-hidden="true"
       />

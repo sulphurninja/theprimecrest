@@ -22,7 +22,7 @@ export const metadata = buildMetadata({
 type Props = { searchParams: Promise<{ q?: string }> };
 
 const chip =
-  "rounded-[2px] border border-ink/20 bg-surface px-4 py-2 font-sans text-[0.74rem] font-bold uppercase tracking-[0.1em] text-ink no-underline transition-colors hover:border-ink hover:bg-ink hover:text-white";
+  "rounded-[2px] border border-ink/20 bg-surface px-4 py-2 font-sans text-[0.74rem] font-bold uppercase tracking-[0.1em] text-ink no-underline transition-colors hover:border-ink hover:bg-ink hover:text-paper";
 
 export default async function SearchPage({ searchParams }: Props) {
   const { q = "" } = await searchParams;

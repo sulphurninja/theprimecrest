@@ -1,34 +1,38 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { Wordmark } from "@/components/site/Logo";
 
 const MIN_DISPLAY_MS = 2400;
-
-function getInitialShowState() {
-  if (typeof window === "undefined") return true;
-  return !sessionStorage.getItem("loader-shown");
-}
+const noSubscribe = () => () => {};
 
 export function InitialLoader({ children }: { children: React.ReactNode }) {
-  const [show, setShow] = useState(getInitialShowState);
+  // The server can't see sessionStorage, so it always renders the loader. Reading it during
+  // render caused a hydration mismatch on repeat visits; useSyncExternalStore hydrates with the
+  // server value and then switches to the browser's without an error.
+  const seen = useSyncExternalStore(
+    noSubscribe,
+    () => sessionStorage.getItem("loader-shown") === "1",
+    () => false,
+  );
+  const [done, setDone] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
-    if (!show) return;
+    if (seen) return;
 
     const timer = setTimeout(() => {
       setFadeOut(true);
       setTimeout(() => {
-        setShow(false);
+        setDone(true);
         sessionStorage.setItem("loader-shown", "1");
       }, 500);
     }, MIN_DISPLAY_MS);
 
     return () => clearTimeout(timer);
-  }, [show]);
+  }, [seen]);
 
-  if (!show) return <>{children}</>;
+  if (seen || done) return <>{children}</>;
 
   return (
     <>

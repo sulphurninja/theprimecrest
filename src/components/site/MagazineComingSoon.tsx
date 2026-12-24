@@ -4,21 +4,21 @@ import Link from "next/link";
 export function MagazineComingSoonCover({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-br from-ink via-[#1a1814] to-[#0c0b0a] px-5 py-7 text-center ${className}`}
+      className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-br from-[#0e0e10] via-[#1a1814] to-[#0c0b0a] px-5 py-7 text-center ${className}`}
     >
-      <span className="font-sans text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-paper/45">
+      <span className="font-sans text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-[#f7f4ee]/45">
         PrimeCrest
       </span>
       <span className="flex flex-col items-center gap-3">
         <span className="h-px w-8 bg-accent/80" />
-        <span className="headline text-[1.35rem] leading-[1.15] text-paper">
+        <span className="headline text-[1.35rem] leading-[1.15] text-[#f7f4ee]">
           Coming
           <br />
           Soon
         </span>
         <span className="h-px w-8 bg-accent/80" />
       </span>
-      <span className="font-sans text-[0.58rem] uppercase tracking-[0.18em] text-paper/40">
+      <span className="font-sans text-[0.58rem] uppercase tracking-[0.18em] text-[#f7f4ee]/40">
         The Journal
       </span>
     </span>

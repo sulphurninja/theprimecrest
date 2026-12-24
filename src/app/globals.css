@@ -14,10 +14,15 @@
   --accent-hover: #765a30;
   /* Signal red: market falls, the live pulse and the logo's full stop. */
   --red: #c8102e;
-  /* Primary brand colour: deep emerald, paired with the crest's gold. */
-  --brand: #1e3b2d;
-  --brand-dark: #162e22;
-  --brand-soft: #e6ece7;
+  /* Market ticker rises and falls. */
+  --up: #0f7a45;
+  --down: var(--red);
+  /* Primary brand colour, paired with the crest's gold. Christmas season: deep cocoa from the
+     holiday palette (cream #ede7c7, red #8b0000, maroon #5b0202, cocoa #200e01).
+     The year-round emerald was --brand: #1e3b2d; --brand-dark: #162e22; --brand-soft: #e6ece7. */
+  --brand: #200e01;
+  --brand-dark: #140800;
+  --brand-soft: #ede7c7;
   /* Gold for buttons and accents; the deeper shade for small gold text on cream. */
   --gold-deep: #94723f;
   --gold: #b08c55;
@@ -27,6 +32,8 @@
   --night-2: #141417;
   --night-3: #1e1f23;
   --ad-bg: #ece6db;
+  /* Warm light behind the covers in the Latest Editions hero. */
+  --hero-glow: radial-gradient(120% 90% at 75% 40%, #fbf6ea 0%, #f1e6cf 55%, #e7d6b4 100%);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   /* The wordmark keeps the house serif even inside .site-theme. */
   --font-brand: var(--font-display);
@@ -43,6 +50,69 @@
   font-size: 1rem;
   line-height: 1.6;
   overflow-x: clip;
+}
+
+/*
+ * Christmas season: the public site goes dark, on a cocoa-to-maroon gradient from the holiday
+ * palette. Surfaces and text all come from these tokens, so the site flips here. Raised bands are
+ * translucent cream tints so the gradient shows through them. The flipbook editions (/m/*) sit
+ * outside .site-theme and keep their print look. Delete this block to return to cream paper.
+ */
+.site-theme {
+  --paper: #1d0b02;
+  /* Solid, because the subscribe popup and pagination sit on it. */
+  --surface: #2a1307;
+  --paper-2: rgba(237, 231, 199, 0.055);
+  --paper-3: rgba(237, 231, 199, 0.1);
+  --ink: #ede7c7;
+  --ink-soft: #d6cdad;
+  --muted: #a99e80;
+  --rule: rgba(237, 231, 199, 0.14);
+  --rule-dark: #ede7c7;
+  --accent: #c9a86a;
+  --accent-hover: #e0c48a;
+  --up: #5cc98a;
+  --down: #ff6b6b;
+  --rose: #3a1410;
+  --ad-bg: rgba(237, 231, 199, 0.05);
+  --hero-glow: radial-gradient(120% 90% at 75% 40%, rgba(139, 0, 0, 0.28) 0%, rgba(91, 2, 2, 0.12) 50%, transparent 80%);
+  color: var(--ink);
+}
+/* The gradient sits fixed behind the page, so it holds still while the content scrolls. */
+.site-theme::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(110% 55% at 50% -8%, rgba(139, 0, 0, 0.32), transparent 62%),
+    radial-gradient(70% 45% at 100% 100%, rgba(91, 2, 2, 0.38), transparent 70%),
+    linear-gradient(180deg, #200e01 0%, #2a0c02 48%, #160901 100%);
+}
+/* Shared controls that hardcode light-theme colours, retuned for the dark season. */
+/* Small gold text needs a lighter gold to read on cocoa; --gold-deep itself stays dark for the
+   button hovers that use it as a background. */
+.site-theme .text-gold-deep,
+.site-theme .hover\:text-gold-deep:hover,
+.site-theme .group:hover .group-hover\:text-gold-deep { color: #c9a86a; }
+.site-theme .btn-outline { border-color: rgba(237, 231, 199, 0.3); }
+.site-theme .btn-outline:hover { background: var(--ink); border-color: var(--ink); color: #200e01; }
+.site-theme .btn-light { color: #200e01; }
+/* The current page in pagination is filled with brand, which now matches the page; give it cream. */
+.site-theme [aria-current="page"].bg-brand { background: var(--ink); border-color: var(--ink); color: #200e01; }
+.site-theme .admin-input,
+.site-theme .input-modern:focus { background: rgba(237, 231, 199, 0.06); }
+.site-theme .input:focus,
+.site-theme .admin-input:focus,
+.site-theme .input-modern:focus { box-shadow: 0 0 0 3px rgba(237, 231, 199, 0.14); }
+/* Only html gets the fill: a body background would paint over the fixed gradient layer. */
+html:has(.site-theme) {
+  background: #1d0b02;
+  color-scheme: dark;
+}
+html:has(.site-theme) body {
+  background: transparent;
 }
 
 @theme inline {
@@ -1728,4 +1798,109 @@ a.kicker:hover {
 @media (prefers-reduced-motion: reduce) {
   .brand-track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
   .brand-track > [aria-hidden="true"] { display: none; }
+}
+
+/* ---------- Christmas (components/site/Christmas.tsx) ---------- */
+.snowfall { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.snowfall span {
+  position: absolute; top: 0; border-radius: 9999px;
+  /* white core with a cool rim: reads as snow on the green header and still shows on the cream paper */
+  background: radial-gradient(circle, #fff 0 38%, rgba(196, 212, 230, 0.9) 62%, rgba(196, 212, 230, 0) 74%);
+  animation: snow-fall linear infinite; will-change: transform;
+}
+@keyframes snow-fall {
+  from { transform: translate3d(0, -5vh, 0); }
+  to { transform: translate3d(var(--drift), 105vh, 0); }
+}
+
+.xmas-header { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.xmas-glow {
+  position: absolute; left: 50%; top: 58%; width: 260%; height: 160%; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 200, 100, 0.62), rgba(255, 180, 70, 0.22) 50%, transparent);
+  animation: xmas-glow 3.2s ease-in-out infinite;
+}
+@keyframes xmas-glow { 50% { opacity: 0.72; } }
+.xmas-bulb {
+  fill: #ffd166;
+  filter: drop-shadow(0 0 2px #ffb84d) drop-shadow(0 0 4px rgba(255, 184, 77, 0.7));
+  animation: xmas-twinkle 1.6s ease-in-out infinite;
+}
+.xmas-star { filter: drop-shadow(0 0 4px #ffd166); animation: xmas-twinkle 2.4s ease-in-out infinite; }
+@keyframes xmas-twinkle { 50% { opacity: 0.35; } }
+
+/* Ghost the flight path behind the centred wordmark (about 190px wide on phones, 310px on desktop). */
+.xmas-sky {
+  --sky: linear-gradient(90deg, #000 calc(50% - 150px), rgba(0, 0, 0, 0.18) calc(50% - 100px), rgba(0, 0, 0, 0.18) calc(50% + 100px), #000 calc(50% + 150px));
+  position: absolute; inset: 0;
+  -webkit-mask-image: var(--sky); mask-image: var(--sky);
+}
+@media (min-width: 1024px) {
+  .xmas-sky {
+    --sky: linear-gradient(90deg, #000 calc(50% - 230px), rgba(0, 0, 0, 0.18) calc(50% - 165px), rgba(0, 0, 0, 0.18) calc(50% + 165px), #000 calc(50% + 230px));
+  }
+}
+.xmas-run { position: absolute; inset: 0; animation: xmas-run linear infinite; }
+@keyframes xmas-run { from { transform: translateX(-400px); } to { transform: translateX(100%); } }
+.xmas-sleigh {
+  position: absolute; left: 0; top: 50%; height: 40px; width: auto; margin-top: -20px;
+  animation: xmas-bob 0.42s ease-in-out infinite alternate;
+}
+@media (min-width: 1024px) { .xmas-sleigh { height: 52px; margin-top: -26px; } }
+@keyframes xmas-bob { to { transform: translateY(-4px); } }
+/* Gallop: front legs reach forward while the hind legs push back, then both gather under the body. */
+.xmas-leg-f, .xmas-leg-h {
+  transform-box: fill-box; transform-origin: 50% 0;
+  animation: 0.42s ease-in-out infinite alternate;
+}
+.xmas-leg-f { animation-name: xmas-leg-f; }
+.xmas-leg-h { animation-name: xmas-leg-h; }
+@keyframes xmas-leg-f { from { transform: rotate(-22deg); } to { transform: rotate(26deg); } }
+@keyframes xmas-leg-h { from { transform: rotate(24deg); } to { transform: rotate(-22deg); } }
+/* Santa waves from the shoulder. */
+.xmas-wave { transform-box: fill-box; transform-origin: 60% 100%; animation: xmas-wave 0.7s ease-in-out infinite alternate; }
+@keyframes xmas-wave { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+/* Towed banner (Banner in Christmas.tsx). One wave takes 2 x 0.45s; --d delays each strip by up
+   to 1.25 waves, so the ripple runs from the ropes to the free end. The tilt runs a quarter
+   wave ahead of the lift: it follows the slope of the cloth, not its height. */
+.xmas-flag { transform-origin: 264px 29px; animation: xmas-flag-sway 2.6s ease-in-out infinite alternate; }
+@keyframes xmas-flag-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2deg); } }
+.xmas-flag-strip {
+  animation: xmas-flag-lift 0.45s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate,
+    xmas-flag-tilt 0.45s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  animation-delay: calc(var(--d) * 1.125s - 2s), calc(var(--d) * 1.125s - 2.225s);
+}
+@keyframes xmas-flag-lift { from { translate: 0 calc(var(--a) * -1px); } to { translate: 0 calc(var(--a) * 1px); } }
+@keyframes xmas-flag-tilt { from { transform: skewY(calc(var(--s) * -1deg)); } to { transform: skewY(calc(var(--s) * 1deg)); } }
+
+/* Snow piled on the footer's top edge (5rem down: the footer's top margin). It builds up over the
+   first minute on the page, as if from the falling flakes. */
+.snowdrift {
+  position: absolute; left: 0; right: 0; top: 5rem; height: 36px; transform: translateY(-100%);
+  pointer-events: none; z-index: 5;
+}
+.snowdrift svg {
+  display: block; transform-origin: 50% 100%;
+  /* a soft cool shadow along the top edge so white snow still reads against the cream paper */
+  filter: drop-shadow(0 -2px 3px rgba(70, 90, 120, 0.2));
+  animation: snow-pile 60s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes snow-pile { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@media (min-width: 640px) { .snowdrift { height: 60px; } }
+
+.xmas-sparkle {
+  position: absolute; fill: #ffe9a8; opacity: 0;
+  filter: drop-shadow(0 0 3px #ffd166);
+  animation: xmas-sparkle linear infinite;
+}
+@keyframes xmas-sparkle {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  1.5% { opacity: 1; transform: scale(1.2) rotate(45deg); }
+  6% { opacity: 0.8; transform: scale(0.8) rotate(90deg); }
+  12% { opacity: 0; transform: scale(0.3) rotate(135deg); }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall, .xmas-run, .xmas-sparkle { display: none; }
+  .xmas-bulb, .xmas-star, .xmas-glow, .xmas-leg-f, .xmas-leg-h, .xmas-wave, .snowdrift svg { animation: none; }
 }

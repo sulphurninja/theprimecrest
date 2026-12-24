@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Gzip is pointless on localhost, and Next's compression wrapper keeps every 'drain' listener
+  // a large page adds, which trips Node's MaxListenersExceededWarning in dev. Production keeps it.
+  compress: process.env.NODE_ENV !== "development",
   async redirects() {
     return [
       {
