@@ -17,8 +17,8 @@
   /* Market ticker rises and falls. */
   --up: #0f7a45;
   --down: var(--red);
-  /* Primary brand colour, paired with the crest's gold. Christmas season: deep cocoa from the
-     holiday palette (cream #ede7c7, red #8b0000, maroon #5b0202, cocoa #200e01).
+  /* Primary brand colour, paired with the crest's gold. Holiday season: deep cocoa
+     (cream #ede7c7, cocoa #200e01), with champagne gold for the New Year.
      The year-round emerald was --brand: #1e3b2d; --brand-dark: #162e22; --brand-soft: #e6ece7. */
   --brand: #200e01;
   --brand-dark: #140800;
@@ -53,8 +53,8 @@
 }
 
 /*
- * Christmas season: the public site goes dark, on a cocoa-to-maroon gradient from the holiday
- * palette. Surfaces and text all come from these tokens, so the site flips here. Raised bands are
+ * Holiday season: the public site goes dark, on a cocoa gradient lit with a little champagne gold
+ * at the top (New Year 2027). Surfaces and text all come from these tokens, so the site flips here. Raised bands are
  * translucent cream tints so the gradient shows through them. The flipbook editions (/m/*) sit
  * outside .site-theme and keep their print look. Delete this block to return to cream paper.
  */
@@ -75,7 +75,7 @@
   --down: #ff6b6b;
   --rose: #3a1410;
   --ad-bg: rgba(237, 231, 199, 0.05);
-  --hero-glow: radial-gradient(120% 90% at 75% 40%, rgba(139, 0, 0, 0.28) 0%, rgba(91, 2, 2, 0.12) 50%, transparent 80%);
+  --hero-glow: radial-gradient(120% 90% at 75% 40%, rgba(201, 168, 106, 0.16) 0%, rgba(176, 140, 85, 0.06) 50%, transparent 80%);
   color: var(--ink);
 }
 /* The gradient sits fixed behind the page, so it holds still while the content scrolls. */
@@ -86,9 +86,9 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(110% 55% at 50% -8%, rgba(139, 0, 0, 0.32), transparent 62%),
-    radial-gradient(70% 45% at 100% 100%, rgba(91, 2, 2, 0.38), transparent 70%),
-    linear-gradient(180deg, #200e01 0%, #2a0c02 48%, #160901 100%);
+    radial-gradient(110% 55% at 50% -8%, rgba(201, 168, 106, 0.13), transparent 62%),
+    radial-gradient(70% 45% at 100% 100%, rgba(120, 84, 30, 0.2), transparent 70%),
+    linear-gradient(180deg, #200e01 0%, #241003 48%, #140801 100%);
 }
 /* Shared controls that hardcode light-theme colours, retuned for the dark season. */
 /* Small gold text needs a lighter gold to read on cocoa; --gold-deep itself stays dark for the
@@ -1800,107 +1800,163 @@ a.kicker:hover {
   .brand-track > [aria-hidden="true"] { display: none; }
 }
 
-/* ---------- Christmas (components/site/Christmas.tsx) ---------- */
-.snowfall { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
-.snowfall span {
-  position: absolute; top: 0; border-radius: 9999px;
-  /* white core with a cool rim: reads as snow on the green header and still shows on the cream paper */
-  background: radial-gradient(circle, #fff 0 38%, rgba(196, 212, 230, 0.9) 62%, rgba(196, 212, 230, 0) 74%);
-  animation: snow-fall linear infinite; will-change: transform;
+/* ---------- New Year 2027 (components/site/NewYear.tsx, NewYearClient.tsx) ---------- */
+/* Countdown (Countdown): flip-clock tiles in the year's gold. A changed digit rolls up into place and the
+   old one leaves over the top, the same move as the 6 rolling over to the 7 in the corner. Sizes are in
+   em, so the small mobile clock (.ny-clock-sm) is the same clock scaled down. */
+.ny-countdown { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.ny-countdown-label, .ny-unit-label, .ny-clock-to {
+  font-family: var(--font-head), system-ui, sans-serif; font-weight: 600; line-height: 1;
+  text-transform: uppercase; white-space: nowrap; color: rgba(217, 190, 140, 0.82);
 }
-@keyframes snow-fall {
-  from { transform: translate3d(0, -5vh, 0); }
-  to { transform: translate3d(var(--drift), 105vh, 0); }
+.ny-countdown-label { font-size: 0.62rem; letter-spacing: 0.3em; padding-left: 0.3em; }
+.ny-unit-label { font-size: 0.54rem; letter-spacing: 0.24em; padding-left: 0.24em; color: rgba(217, 190, 140, 0.6); }
+.ny-clock-to { font-size: 0.56rem; letter-spacing: 0.16em; }
+.ny-clock {
+  display: flex; align-items: flex-start; font-size: 1.55rem; line-height: 1;
+  font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums;
 }
-
-.xmas-header { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.xmas-glow {
-  position: absolute; left: 50%; top: 58%; width: 260%; height: 160%; transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(255, 200, 100, 0.62), rgba(255, 180, 70, 0.22) 50%, transparent);
-  animation: xmas-glow 3.2s ease-in-out infinite;
+.ny-clock-sm { font-size: 0.76rem; }
+.ny-unit { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+.ny-pair { display: flex; gap: 0.14em; }
+.ny-tile {
+  position: relative; display: block; width: 1.08em; height: 1.48em; overflow: hidden; border-radius: 0.2em;
+  background: linear-gradient(180deg, #2f1b08 0%, #241305 49.6%, #190b02 50.4%, #221204 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 106, 0.36), inset 0 1px 0 rgba(255, 236, 190, 0.1), 0 3px 8px rgba(0, 0, 0, 0.5);
+  color: #f0d9a4; text-shadow: 0 0 0.5em rgba(233, 207, 148, 0.35);
 }
-@keyframes xmas-glow { 50% { opacity: 0.72; } }
-.xmas-bulb {
-  fill: #ffd166;
-  filter: drop-shadow(0 0 2px #ffb84d) drop-shadow(0 0 4px rgba(255, 184, 77, 0.7));
-  animation: xmas-twinkle 1.6s ease-in-out infinite;
+/* the split across the middle of a flip card */
+.ny-tile::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px; z-index: 1;
+  background: rgba(0, 0, 0, 0.6);
 }
-.xmas-star { filter: drop-shadow(0 0 4px #ffd166); animation: xmas-twinkle 2.4s ease-in-out infinite; }
-@keyframes xmas-twinkle { 50% { opacity: 0.35; } }
-
-/* Ghost the flight path behind the centred wordmark (about 190px wide on phones, 310px on desktop). */
-.xmas-sky {
-  --sky: linear-gradient(90deg, #000 calc(50% - 150px), rgba(0, 0, 0, 0.18) calc(50% - 100px), rgba(0, 0, 0, 0.18) calc(50% + 100px), #000 calc(50% + 150px));
-  position: absolute; inset: 0;
-  -webkit-mask-image: var(--sky); mask-image: var(--sky);
+.ny-tile > span {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  animation: ny-tick 0.5s cubic-bezier(0.34, 1.45, 0.55, 1) both;
 }
-@media (min-width: 1024px) {
-  .xmas-sky {
-    --sky: linear-gradient(90deg, #000 calc(50% - 230px), rgba(0, 0, 0, 0.18) calc(50% - 165px), rgba(0, 0, 0, 0.18) calc(50% + 165px), #000 calc(50% + 230px));
-  }
+.ny-tile > span::before {
+  content: attr(data-prev); position: absolute; inset: 0; display: grid; place-items: center; transform: translateY(-100%);
 }
-.xmas-run { position: absolute; inset: 0; animation: xmas-run linear infinite; }
-@keyframes xmas-run { from { transform: translateX(-400px); } to { transform: translateX(100%); } }
-.xmas-sleigh {
-  position: absolute; left: 0; top: 50%; height: 40px; width: auto; margin-top: -20px;
-  animation: xmas-bob 0.42s ease-in-out infinite alternate;
+@keyframes ny-tick { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.ny-colon {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.3em;
+  width: 0.5em; height: 1.48em;
 }
-@media (min-width: 1024px) { .xmas-sleigh { height: 52px; margin-top: -26px; } }
-@keyframes xmas-bob { to { transform: translateY(-4px); } }
-/* Gallop: front legs reach forward while the hind legs push back, then both gather under the body. */
-.xmas-leg-f, .xmas-leg-h {
-  transform-box: fill-box; transform-origin: 50% 0;
-  animation: 0.42s ease-in-out infinite alternate;
+.ny-colon::before, .ny-colon::after { content: ""; width: 0.15em; height: 0.15em; border-radius: 50%; background: #c9a86a; }
+.ny-clock-sm .ny-tile {
+  border-radius: 0.24em;
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 106, 0.36), 0 1px 3px rgba(0, 0, 0, 0.5);
 }
-.xmas-leg-f { animation-name: xmas-leg-f; }
-.xmas-leg-h { animation-name: xmas-leg-h; }
-@keyframes xmas-leg-f { from { transform: rotate(-22deg); } to { transform: rotate(26deg); } }
-@keyframes xmas-leg-h { from { transform: rotate(24deg); } to { transform: rotate(-22deg); } }
-/* Santa waves from the shoulder. */
-.xmas-wave { transform-box: fill-box; transform-origin: 60% 100%; animation: xmas-wave 0.7s ease-in-out infinite alternate; }
-@keyframes xmas-wave { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
-/* Towed banner (Banner in Christmas.tsx). One wave takes 2 x 0.45s; --d delays each strip by up
-   to 1.25 waves, so the ripple runs from the ropes to the free end. The tilt runs a quarter
-   wave ahead of the lift: it follows the slope of the cloth, not its height. */
-.xmas-flag { transform-origin: 264px 29px; animation: xmas-flag-sway 2.6s ease-in-out infinite alternate; }
-@keyframes xmas-flag-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2deg); } }
-.xmas-flag-strip {
-  animation: xmas-flag-lift 0.45s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate,
-    xmas-flag-tilt 0.45s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
-  animation-delay: calc(var(--d) * 1.125s - 2s), calc(var(--d) * 1.125s - 2.225s);
-}
-@keyframes xmas-flag-lift { from { translate: 0 calc(var(--a) * -1px); } to { translate: 0 calc(var(--a) * 1px); } }
-@keyframes xmas-flag-tilt { from { transform: skewY(calc(var(--s) * -1deg)); } to { transform: skewY(calc(var(--s) * 1deg)); } }
-
-/* Snow piled on the footer's top edge (5rem down: the footer's top margin). It builds up over the
-   first minute on the page, as if from the falling flakes. */
-.snowdrift {
-  position: absolute; left: 0; right: 0; top: 5rem; height: 36px; transform: translateY(-100%);
-  pointer-events: none; z-index: 5;
-}
-.snowdrift svg {
-  display: block; transform-origin: 50% 100%;
-  /* a soft cool shadow along the top edge so white snow still reads against the cream paper */
-  filter: drop-shadow(0 -2px 3px rgba(70, 90, 120, 0.2));
-  animation: snow-pile 60s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes snow-pile { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
-@media (min-width: 640px) { .snowdrift { height: 60px; } }
-
-.xmas-sparkle {
-  position: absolute; fill: #ffe9a8; opacity: 0;
-  filter: drop-shadow(0 0 3px #ffd166);
-  animation: xmas-sparkle linear infinite;
-}
-@keyframes xmas-sparkle {
-  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
-  1.5% { opacity: 1; transform: scale(1.2) rotate(45deg); }
-  6% { opacity: 0.8; transform: scale(0.8) rotate(90deg); }
-  12% { opacity: 0; transform: scale(0.3) rotate(135deg); }
-  100% { opacity: 0; }
-}
-
+.ny-clock-sm .ny-colon { width: 0.42em; gap: 0.26em; }
+.ny-clock-sm .ny-colon::before, .ny-clock-sm .ny-colon::after { width: 0.17em; height: 0.17em; }
 @media (prefers-reduced-motion: reduce) {
-  .snowfall, .xmas-run, .xmas-sparkle { display: none; }
-  .xmas-bulb, .xmas-star, .xmas-glow, .xmas-leg-f, .xmas-leg-h, .xmas-wave, .snowdrift svg { animation: none; }
+  .ny-tile > span { animation: none; }
+  .ny-tile > span::before { content: none; }
+}
+
+/* Sky lanterns (SkyLanterns): a fixed layer at z-index -1, so above the background gradient and
+   behind the page content. Each lantern climbs the screen (ny-rise), swaying (ny-sway) and shrinking
+   as it goes; the glow around it flickers like a flame. */
+.ny-lanterns { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.ny-lantern {
+  position: absolute; top: 0; width: var(--w);
+  animation: ny-rise var(--dur) linear var(--delay) infinite; will-change: transform;
+}
+@keyframes ny-rise {
+  from { transform: translate3d(0, 108vh, 0) scale(1); }
+  to { transform: translate3d(var(--drift), -14vh, 0) scale(0.7); }
+}
+.ny-lantern-sway {
+  position: relative; display: block; transform-origin: 50% 0;
+  animation: ny-sway var(--sway) ease-in-out infinite alternate;
+}
+@keyframes ny-sway { from { transform: translateX(-8px) rotate(-3deg); } to { transform: translateX(8px) rotate(3deg); } }
+.ny-lantern svg { position: relative; display: block; width: 100%; height: auto; }
+.ny-lantern-halo {
+  position: absolute; left: 50%; top: 62%; width: 270%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 178, 82, 0.42) 0%, rgba(255, 140, 50, 0.14) 38%, transparent 68%);
+  animation: ny-flicker var(--flicker) ease-in-out infinite alternate;
+}
+@keyframes ny-flicker { from { opacity: 0.72; } to { opacity: 1; } }
+.ny-lantern-dot {
+  display: block; width: 100%; aspect-ratio: 0.75; border-radius: 42% 42% 46% 46%;
+  background: radial-gradient(circle at 50% 78%, #fff1b0, #f6a045 58%, #c45a22);
+  box-shadow: 0 0 6px 2px rgba(255, 170, 70, 0.4);
+}
+.ny-near { opacity: 0.92; }
+.ny-mid { opacity: 0.8; }
+.ny-far { opacity: 0.72; }
+/* Phones: a third fewer, from every depth, and a little smaller. */
+@media (max-width: 639px) {
+  .ny-lantern:nth-child(3n) { display: none; }
+  .ny-lantern { width: calc(var(--w) * 0.8); }
+}
+@media (prefers-reduced-motion: reduce) { .ny-lanterns { display: none; } }
+
+/* The year rolling over (YearRoll), as on the reference card: "202" holds the line while its last
+   digit rolls: the 6 goes up to sit above the row and the 7 rises in, landing 0.18em below it. The
+   last cell is a window from 1.2em above the row to 0.1em below it, so the 7 waits out of sight. The
+   top margin makes room for the 6.
+   The finish: the display serif in polished gold foil (a gradient clipped to the glyphs, .ny-face).
+   As the 6 rolls up its gold drains down into the 7 and leaves it engraved in outline; then a glint
+   of light crosses the year every few seconds and strikes a spark off the 7. */
+.ny-roll {
+  display: flex; justify-content: center; margin-top: 1.1em;
+  font-family: var(--font-display), Georgia, serif; font-weight: 600; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums; color: #e9cf94;
+  filter: drop-shadow(0 0.04em 0.02em rgba(0, 0, 0, 0.55)) drop-shadow(0 0 0.22em rgba(233, 190, 110, 0.26));
+}
+.ny-cell { position: relative; display: block; width: 0.58em; height: 1em; text-align: center; }
+.ny-window { position: absolute; left: -0.1em; right: -0.1em; top: -1.2em; height: 2.3em; overflow: hidden; }
+.ny-strip {
+  position: absolute; left: 0; right: 0; top: 1.2em; display: flex; flex-direction: column; gap: 0.12em;
+  animation: ny-roll 0.75s cubic-bezier(0.34, 1.45, 0.55, 1) 0.7s both;
+}
+.ny-strip > span { display: block; height: 1em; }
+@keyframes ny-roll { to { transform: translateY(-0.94em); } }
+.ny-face {
+  color: transparent;
+  background-image:
+    linear-gradient(105deg, transparent 44%, rgba(255, 251, 238, 0.95) 50%, transparent 56%),
+    linear-gradient(180deg, #fff3d2 0%, #f2d898 28%, #cfa65e 48%, #a97f40 56%, #dcbb79 72%, #fbe8b8 100%);
+  background-size: 300% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  animation: ny-glint 7s ease-in-out calc(1.6s + var(--i, 0) * 0.08s) infinite;
+}
+/* the glint sweeps across in the first second of every seven, off the glyph the rest of the time */
+@keyframes ny-glint {
+  0% { background-position: 100% 0, 0 0; }
+  14%, 100% { background-position: 0% 0, 0 0; }
+}
+.ny-old {
+  color: transparent;
+  background-image: linear-gradient(180deg, transparent 50%, #fff3d2 50%, #f2d898 64%, #cfa65e 74%, #a97f40 78%, #dcbb79 86%, #fbe8b8 100%);
+  background-size: 100% 200%;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke-width: max(1px, 0.024em);
+  -webkit-text-stroke-color: rgba(217, 190, 140, 0);
+  animation: ny-old 0.75s ease 0.7s both;
+}
+@keyframes ny-old { to { background-position: 0 0; -webkit-text-stroke-color: rgba(217, 190, 140, 0.62); } }
+.ny-spark {
+  position: absolute; right: -0.24em; top: 0.22em; width: 0.34em; height: 0.34em;
+  fill: #fff6dc; opacity: 0; transform: scale(0);
+  filter: drop-shadow(0 0 0.1em rgba(255, 236, 190, 0.9));
+  animation: ny-spark 7s ease-out 2.15s infinite;
+}
+@keyframes ny-spark {
+  0% { opacity: 0; transform: scale(0) rotate(0deg); }
+  4% { opacity: 1; transform: scale(1) rotate(45deg); }
+  11%, 100% { opacity: 0; transform: scale(0.2) rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-strip { animation: none; transform: translateY(-0.94em); }
+  .ny-old { animation: none; background-position: 0 0; -webkit-text-stroke-color: rgba(217, 190, 140, 0.62); }
+  .ny-face { animation: none; }
+  .ny-spark { display: none; }
 }
