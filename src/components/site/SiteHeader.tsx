@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { HeaderChristmas, SantaHat } from "@/components/site/Christmas";
 import { SearchIcon } from "@/components/site/Icons";
 import { Wordmark } from "@/components/site/Logo";
 import { MobileNav } from "@/components/site/MobileNav";
-import { SnowLedge } from "@/components/site/SnowLedge";
+import { YearRoll, newYearSeason } from "@/components/site/NewYear";
+import { Countdown, Fireworks, NewYearOnly } from "@/components/site/NewYearClient";
 import { SITE } from "@/lib/constants";
 
 type NavItem = { name: string; slug: string };
@@ -16,8 +16,6 @@ type Socials = {
 };
 
 const MAX_VISIBLE_CATEGORIES = 5;
-// Sits on the crest's peak; sized in em so it scales with the wordmark.
-const HAT = "pointer-events-none absolute -left-[0.04em] -top-[0.46em] w-[0.72em]";
 
 export function TwitterIcon() {
   return (
@@ -89,21 +87,30 @@ export function SiteHeader({
   const hasMore = sections.length > MAX_VISIBLE_CATEGORIES;
 
   const allItems = placeFixed(sections.map((c) => ({ label: c.name, href: sectionHref(c) })));
-
+  // New Year 2027: fireworks and the countdown. Off after 7 January.
+  const newYear = newYearSeason();
 
   return (
     <>
       {/* Masthead: centred logo, the slogan beneath it; sticky on small screens, where it carries the menu */}
-      {/* z-[41]: one above the section bar, so the snow on the masthead can hang over its top edge */}
-      <header className="sticky top-0 z-[41] bg-brand text-white lg:relative">
-        <HeaderChristmas />
-        <SnowLedge />
+      <header className="sticky top-0 z-40 bg-brand text-white lg:relative">
+        {newYear && (
+          <NewYearOnly>
+            <Fireworks />
+          </NewYearOnly>
+        )}
         <div className="relative z-[1] mx-auto grid h-16 max-w-[1320px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:hidden">
           <MobileNav items={allItems} siteName={siteName} tagline={SITE.slogan || tagline} dark />
-          <span className="relative inline-flex justify-self-center text-[1.55rem] leading-[0] sm:text-[1.75rem]">
-            <Wordmark name={siteName} className="text-white" />
-            <SantaHat className={HAT} />
-          </span>
+          <div className="flex flex-col items-center justify-self-center">
+            <span className="relative inline-flex text-[1.55rem] leading-[0] sm:text-[1.75rem]">
+              <Wordmark name={siteName} className="text-white" />
+            </span>
+            {newYear && (
+              <NewYearOnly>
+                <Countdown compact />
+              </NewYearOnly>
+            )}
+          </div>
           <Link
             href="/search"
             aria-label="Search"
@@ -116,8 +123,19 @@ export function SiteHeader({
         <div className="relative z-[1] mx-auto hidden max-w-[1320px] flex-col items-center px-6 pb-3.5 pt-5 lg:flex">
           <span className="relative inline-flex text-[2.5rem] leading-[0]">
             <Wordmark name={siteName} className="text-white" />
-            <SantaHat className={HAT} />
           </span>
+          {newYear && (
+            <NewYearOnly>
+              {/* Left corner: the year rolling over to 2027; right corner: the countdown. */}
+              {/* The whole figure is centred: the 6 above the "202" row, the 7 just below it. */}
+              <div className="absolute left-6 top-1/2 -translate-y-[12%] text-[2.15rem]">
+                <YearRoll className="!mt-0" />
+              </div>
+              <div className="absolute right-6 top-1/2 -translate-y-1/2">
+                <Countdown announce />
+              </div>
+            </NewYearOnly>
+          )}
           <p className="mt-3.5 flex items-center gap-4 font-display text-[0.98rem] italic tracking-[0.02em] text-gold-soft">
             <span className="h-px w-12 bg-gold-soft/60" aria-hidden />
             {SITE.slogan}

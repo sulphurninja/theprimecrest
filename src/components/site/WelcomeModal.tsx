@@ -4,22 +4,38 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Wordmark } from "@/components/site/Logo";
 import { NewsletterForm } from "@/components/site/NewsletterForm";
+import { NEW_YEAR, seasonEndLocal } from "@/components/site/NewYear";
+import { NewYearGreeting } from "@/components/site/NewYearClient";
 import type { MagazineIssue } from "@/lib/magazines";
 
 const SHOW_AFTER_MS = 7000;
+const GREETING_AFTER_MS = 4000;
+const PREVIEW_AFTER_MS = 1200;
 
-export function WelcomeModal({ latest }: { latest?: MagazineIssue }) {
+/**
+ * The once-a-session newsletter popup. Through 7 January 2027 (`newYear`, checked again against the
+ * visitor's local date) it is the New Year greeting instead (no signup), and comes up
+ * sooner. Add ?welcome to any page address to show it again (for previews).
+ */
+export function WelcomeModal({ latest, newYear = false }: { latest?: MagazineIssue; newYear?: boolean }) {
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [greeting, setGreeting] = useState(false);
 
   useEffect(() => {
-    if (sessionStorage.getItem("welcome-shown")) return;
-    const t = setTimeout(() => {
-      setOpen(true);
-      sessionStorage.setItem("welcome-shown", "1");
-    }, SHOW_AFTER_MS);
+    const preview = new URLSearchParams(window.location.search).has("welcome");
+    if (!preview && sessionStorage.getItem("welcome-shown")) return;
+    const season = newYear && Date.now() < seasonEndLocal();
+    const t = setTimeout(
+      () => {
+        setGreeting(season);
+        setOpen(true);
+        sessionStorage.setItem("welcome-shown", "1");
+      },
+      preview ? PREVIEW_AFTER_MS : season ? GREETING_AFTER_MS : SHOW_AFTER_MS,
+    );
     return () => clearTimeout(t);
-  }, []);
+  }, [newYear]);
 
   useEffect(() => {
     if (!open) return;
@@ -41,6 +57,36 @@ export function WelcomeModal({ latest }: { latest?: MagazineIssue }) {
   }
 
   if (!open) return null;
+
+  if (greeting) {
+    return (
+      <div
+        className={`fixed inset-0 z-[90] flex items-end justify-center p-4 sm:items-center transition-opacity duration-250 ${
+          leaving ? "opacity-0" : "opacity-100"
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Happy New Year ${NEW_YEAR} from PrimeCrest`}
+      >
+        <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={close} aria-hidden="true" />
+        <div
+          className={`relative w-full max-w-[500px] overflow-hidden bg-brand shadow-2xl transition-all duration-300 ${
+            leaving ? "translate-y-3 opacity-0" : "animate-scale"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close"
+            className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-gold-soft transition-colors hover:text-white"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <NewYearGreeting />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
